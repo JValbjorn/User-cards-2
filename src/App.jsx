@@ -3,6 +3,7 @@ import Header from "./components/Header";
 import UserList from "./components/UserList";
 import Footer from "./components/Footer";
 import AppInfo from "./components/AppInfo";
+import PostList from "./components/PostList";
 
 function App() {
   const [users, setUsers] = useState([]);
@@ -31,23 +32,52 @@ function App() {
   }, [users, loading]);
 
   // Step 5.1c og 5.1d: handleSubmit-funktion
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     const form = e.target;
+
     const newUser = {
-      id: crypto.randomUUID(),
+      // id: crypto.randomUUID(),
       name: form.name.value,
       mail: form.mail.value,
       title: form.title.value,
-      image: form.image.value
+      image: form.image.value,
     };
-    setUsers([...users, newUser]);
-    form.reset();
+
+    console.log("Sender til server:", newUser);
+
+    try {
+      const response = await fetch(
+        "https://jsonplaceholder.typicode.com/users",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(newUser),
+        }
+      );
+
+      console.log("Response status:", response.status);
+
+      const serverResponse = await response.json();
+      console.log("Server svarede:", serverResponse);
+
+      const userWithId = { ...newUser, id: crypto.randomUUID() };
+
+      setUsers([...users, userWithId]);
+      form.reset();
+
+      alert("✅ Bruger tilføjet!");
+    } catch (error) {
+      console.error("❌ Fejl:", error);
+      alert("Kunne ikke tilføje bruger:" + error.message);
+    }
   }
 
   // Step 5.3: Slet bruger funktion
   function handleDeleteUser(id) {
-    setUsers(users.filter(user => user.id !== id));
+    setUsers(users.filter((user) => user.id !== id));
   }
 
   // Step 3.3: Vis loader mens data hentes
@@ -80,6 +110,7 @@ function App() {
       </form>
 
       <UserList users={users} onDelete={handleDeleteUser} />
+      <PostList />
       <Footer />
     </div>
   );
